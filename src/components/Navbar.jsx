@@ -1,15 +1,16 @@
 // src/components/Navbar.jsx
 import React, { useState } from "react";
-import {
-  ChevronDown,
-  LayoutDashboard,
-  LogOut,
-  Star,
-  User,
-} from "lucide-react";
+import { useDispatch } from "react-redux";
+import { ChevronDown, LayoutDashboard, LogOut, Star, User } from "lucide-react";
 
+import { logout } from "../redux/actions/authActions";
 // --- COMPONENT: NAVBAR ---
 export default function Navbar({ currentView, setView }) {
+  const dispatch = useDispatch();
+
+  const handleLogout = () => {
+    dispatch(logout());
+  };
   const [isOpen, setIsOpen] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
 
@@ -50,7 +51,10 @@ export default function Navbar({ currentView, setView }) {
           >
             Series
           </span>
-          <span onClick={() => setView("film")} className={navLinkClass("film")}>
+          <span
+            onClick={() => setView("film")}
+            className={navLinkClass("film")}
+          >
             Film
           </span>
           <span
@@ -98,7 +102,10 @@ export default function Navbar({ currentView, setView }) {
 
           {isOpen && (
             <>
-              <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
+              <div
+                className="fixed inset-0 z-40"
+                onClick={() => setIsOpen(false)}
+              />
               <div className="absolute right-0 mt-3 w-44 bg-[#181A1C] rounded-xl p-2 shadow-[0_10px_30px_rgba(0,0,0,0.6)] z-50 flex flex-col">
                 <span
                   onClick={() => {
@@ -108,7 +115,9 @@ export default function Navbar({ currentView, setView }) {
                   className="flex items-center gap-3 px-3 py-2.5 hover:bg-grey-800/40 rounded-lg transition text-grey-100 hover:text-brand-primary cursor-pointer"
                 >
                   <LayoutDashboard className="w-4 h-4" />
-                  <span className="text-[13px] font-medium">Dashboard CRUD</span>
+                  <span className="text-[13px] font-medium">
+                    Dashboard CRUD
+                  </span>
                 </span>
 
                 <a
@@ -132,7 +141,12 @@ export default function Navbar({ currentView, setView }) {
                   className="flex items-center gap-3 px-3 py-2.5 hover:bg-grey-800/40 rounded-lg transition text-grey-100 hover:text-brand-primary"
                 >
                   <LogOut className="w-4 h-4" />
-                  <span className="text-[13px] font-medium">Keluar</span>
+                  <span
+                    onClick={handleLogout}
+                    className="text-[13px] font-medium"
+                  >
+                    Keluar
+                  </span>
                 </a>
               </div>
             </>

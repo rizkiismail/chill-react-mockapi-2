@@ -1,5 +1,6 @@
 // src/pages/DashboardPage.jsx
 import React, { useState } from "react";
+import { useSelector } from "react-redux";
 import { Pencil, Plus, Trash2, Upload } from "lucide-react";
 import SmartImage from "../components/SmartImage";
 import { GENRES, GRADIENTS } from "../data/mediaData";
@@ -59,6 +60,11 @@ export default function DashboardPage({
     setFormData(item);
     setIsEditing(true);
   };
+
+  const loading = useSelector((state) => state.movie.loading);
+  if (loading) {
+    return <p>Loading...</p>;
+  }
 
   return (
     <div className="pt-20 md:pt-24 px-4 md:px-10 min-h-screen">

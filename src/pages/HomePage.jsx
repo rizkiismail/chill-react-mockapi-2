@@ -1,5 +1,5 @@
 // src/pages/HomePage.jsx
-import React from "react";
+import React, { useEffect } from "react";
 import Hero from "../components/Hero";
 import MovieRow from "../components/MovieRow";
 
@@ -34,7 +34,7 @@ export default function HomePage({ originalItems, userAdded, onAddToMyList }) {
         />
         <MovieRow
           title="Rilis Baru"
-          data={[...userAdded, ...originalItems.slice(9, 13)]}
+          data={originalItems}
           onAddToMyList={onAddToMyList}
         />
       </div>

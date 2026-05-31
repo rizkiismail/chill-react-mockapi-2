@@ -1,4 +1,3 @@
-// src/App.jsx
 import React, { useEffect, useState } from "react";
 
 import Navbar from "./components/Navbar";
@@ -12,96 +11,80 @@ import FilmPage from "./pages/FilmPage";
 import DaftarSayaPage from "./pages/DaftarSayaPage";
 import DashboardPage from "./pages/DashboardPage";
 
+import { useDispatch, useSelector } from "react-redux";
+
 import {
-  getMovies,
-  addMovie,
-  updateMovie,
-  deleteMovie,
-} from "./services/api/movieService";
+  fetchMovies,
+  createMovie,
+  editMovie,
+  removeMovie,
+} from "./redux/actions/movieActions";
 
 export default function App() {
   const [view, setView] = useState("login");
-  const [mediaItems, setMediaItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  console.log("View saat ini:", view);
+
+  const user = useSelector((state) => state.auth.user);
+  useEffect(() => {
+    if (!user) {
+      setView("login");
+    } else {
+      setView("home");
+    }
+  }, [user]);
+  const dispatch = useDispatch();
+
+  console.log("USER REDUX:", user);
+  const mediaItems = useSelector((state) => state.movie.movies);
+
+  const loading = useSelector((state) => state.movie.loading);
+
   const isAuthPage = view === "login" || view === "register";
 
-  // =========================
-  // LOAD DATA FIRESTORE
-  // =========================
-  const loadMovies = async () => {
-    try {
-      console.log("Mengambil data dari Firestore...");
-
-      const data = await getMovies();
-
-      console.log("Jumlah data Firestore:", data.length);
-
-      setMediaItems(data);
-    } catch (error) {
-      console.error("Gagal mengambil data Firebase:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    loadMovies();
-  }, []);
-
-  // =========================
-  // CREATE
-  // =========================
-  const handleAddItem = async (newMovie) => {
-    try {
-      const exists = mediaItems.some(
-        (movie) =>
-          movie.title?.trim().toLowerCase() ===
-          newMovie.title?.trim().toLowerCase(),
-      );
-
-      if (exists) {
-        alert("Film / Series sudah ada");
-        return;
-      }
-
-      await addMovie(newMovie);
-
-      await loadMovies();
-    } catch (error) {
-      console.error(error);
+    if (user) {
+      dispatch(fetchMovies());
     }
+  }, [dispatch, user]);
+
+  if (!user) {
+    return (
+      <>
+        {view === "login" && <LoginPage setView={setView} />}
+
+        {view === "register" && <RegisterPage setView={setView} />}
+      </>
+    );
+  }
+  const handleAddItem = (movie) => {
+    dispatch(createMovie(movie));
   };
 
-  // =========================
-  // UPDATE
-  // =========================
-  const handleUpdateItem = async (updatedItem) => {
-    try {
-      await updateMovie(updatedItem.firestoreId, updatedItem);
-
-      await loadMovies();
-    } catch (error) {
-      console.error(error);
-    }
+  const handleUpdateItem = (movie) => {
+    dispatch(editMovie(movie.firestoreId, movie));
   };
 
-  // =========================
-  // DELETE
-  // =========================
-  const handleDeleteItem = async (firestoreId) => {
-    try {
-      await deleteMovie(firestoreId);
-
-      await loadMovies();
-    } catch (error) {
-      console.error(error);
-    }
+  const handleDeleteItem = (firestoreId) => {
+    dispatch(removeMovie(firestoreId));
   };
 
-  // =========================
-  // HAPUS DUPLIKAT BERDASARKAN JUDUL
-  // =========================
+  const handleAddToMyList = (movie) => {
+    dispatch(
+      editMovie(movie.firestoreId, {
+        ...movie,
+        isMyList: true,
+      }),
+    );
+  };
+
+  const handleRemoveFromMyList = (movie) => {
+    dispatch(
+      editMovie(movie.firestoreId, {
+        ...movie,
+        isMyList: false,
+      }),
+    );
+  };
+
   const uniqueMovies = mediaItems.filter(
     (movie, index, self) =>
       index ===
@@ -110,37 +93,6 @@ export default function App() {
       ),
   );
 
-  const handleAddToMyList = async (movie) => {
-    try {
-      await updateMovie(movie.firestoreId, {
-        ...movie,
-        isMyList: true,
-      });
-
-      await loadMovies();
-
-      alert(`${movie.title} ditambahkan ke Daftar Saya`);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  const handleRemoveFromMyList = async (movie) => {
-    await updateMovie(movie.firestoreId, {
-      ...movie,
-      isMyList: false,
-    });
-
-    await loadMovies();
-  };
-
-  console.log("Jumlah Firestore:", mediaItems.length);
-
-  console.log("Jumlah Setelah Filter:", uniqueMovies.length);
-
-  // =========================
-  // LOADING
-  // =========================
   if (loading) {
     return (
       <div className="min-h-screen bg-[#181A1C] flex items-center justify-center text-white">
@@ -149,10 +101,8 @@ export default function App() {
     );
   }
 
-  // =========================
-  // DATA
-  // =========================
   const originalItems = uniqueMovies;
+
   const userAdded = [];
 
   const allFilms = uniqueMovies.filter((item) => item.type === "Film");
@@ -164,13 +114,6 @@ export default function App() {
       {!isAuthPage && <Navbar currentView={view} setView={setView} />}
 
       <main className="flex-grow">
-        {/* LOGIN */}
-        {view === "login" && <LoginPage setView={setView} />}
-
-        {/* REGISTER */}
-        {view === "register" && <RegisterPage setView={setView} />}
-
-        {/* HOME */}
         {view === "home" && (
           <HomePage
             originalItems={originalItems}
@@ -179,7 +122,6 @@ export default function App() {
           />
         )}
 
-        {/* SERIES */}
         {view === "series" && (
           <SeriesPage
             allSeries={allSeries}
@@ -188,7 +130,6 @@ export default function App() {
           />
         )}
 
-        {/* FILM */}
         {view === "film" && (
           <FilmPage
             allFilms={allFilms}
@@ -197,15 +138,10 @@ export default function App() {
           />
         )}
 
-        {/* DAFTAR SAYA */}
         {view === "daftar-saya" && (
-          <DaftarSayaPage
-            items={mediaItems}
-            onRemoveFromMyList={handleRemoveFromMyList}
-          />
+          <DaftarSayaPage onRemoveFromMyList={handleRemoveFromMyList} />
         )}
 
-        {/* DASHBOARD */}
         {view === "dashboard" && (
           <DashboardPage
             items={uniqueMovies}

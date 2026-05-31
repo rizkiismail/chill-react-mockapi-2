@@ -1,13 +1,30 @@
-import React from "react";
+import React, { useState } from "react";
 
 import AuthLayout from "../components/auth/AuthLayout";
 import AuthInput from "../components/auth/AuthInput";
 import GoogleButton from "../components/auth/GoogleButton";
 
+import { useDispatch } from "react-redux";
+import { login } from "../redux/actions/authActions";
+
 export default function LoginPage({ setView }) {
+  const dispatch = useDispatch();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    dispatch(login(email, password));
+  };
+
   return (
     <AuthLayout background="/login-bg.jpg">
-      <div className="w-full max-w-[530px] backdrop-blur-md bg-black/30 rounded-3xl p-10">
+      <form
+        onSubmit={handleSubmit}
+        className="w-full max-w-[530px] backdrop-blur-md bg-black/30 rounded-3xl p-10"
+      >
         <div className="flex justify-center mb-8">
           <img src="/Logo.png" alt="Logo" className="h-12" />
         </div>
@@ -19,25 +36,32 @@ export default function LoginPage({ setView }) {
         </p>
 
         <div className="space-y-6">
-          <AuthInput label="Username" placeholder="Masukkan username" />
+          <AuthInput
+            label="Email"
+            placeholder="Masukkan email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
 
           <AuthInput
             label="Kata Sandi"
             type="password"
             placeholder="Masukkan kata sandi"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
           />
         </div>
 
         <div className="flex justify-between mt-5 text-white/70">
-          <button onClick={() => setView("register")}>
+          <button type="button" onClick={() => setView && setView("register")}>
             Belum punya akun? Daftar
           </button>
 
-          <button>Lupa kata sandi?</button>
+          <button type="button">Lupa kata sandi?</button>
         </div>
 
         <button
-          onClick={() => setView("home")}
+          type="submit"
           className="w-full h-12 rounded-full bg-white/20 text-white mt-8"
         >
           Masuk
@@ -46,7 +70,7 @@ export default function LoginPage({ setView }) {
         <div className="text-center text-white/60 my-4">Atau</div>
 
         <GoogleButton>Masuk dengan Google</GoogleButton>
-      </div>
+      </form>
     </AuthLayout>
   );
 }
